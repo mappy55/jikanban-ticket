@@ -172,10 +172,28 @@ if (typeof document !== 'undefined') {
 
     function $(id) { return document.getElementById(id); }
 
+    // The secret arrives once in the URL fragment (#k=...), which is never sent to the server.
+    // It is also kept in localStorage in case the fragment is lost when the page is added to the Home Screen.
+    var STORE_KEY = 'jikanban-secret';
+    var fromUrl = '', fromStore = '', storeError = '';
+    try {
+      var m = /[#&]k=([^&]+)/.exec(location.hash || '');
+      if (m) fromUrl = decodeURIComponent(m[1]);
+    } catch (e) { fromUrl = ''; }
+    try { fromStore = localStorage.getItem(STORE_KEY) || ''; } catch (e) { storeError = String(e); }
+    if (fromUrl) {
+      try { localStorage.setItem(STORE_KEY, fromUrl); } catch (e) { storeError = String(e); }
+    }
+    var secret = fromUrl || fromStore || TEST_SECRET;
+    var secretSource = fromUrl ? 'URL' : fromStore ? '保存' : '試験用の固定値';
+
+    // Shown instead of the secret itself, so a screenshot does not reveal it
+    function fingerprint(s) { return hex(sha256(utf8(s))).slice(0, 6); }
+
     function update() {
       var child = $('child'), minutes = $('minutes'), serial = $('serial');
       var date = todayKey(new Date());
-      $('code').textContent = ticketCode(TEST_SECRET, child.value, minutes.value, date, serial.value);
+      $('code').textContent = ticketCode(secret, child.value, minutes.value, date, serial.value);
       $('detail').textContent = child.options[child.selectedIndex].text + ' / ' + minutes.value + '分 / '
         + date + ' / ' + serial.value + '枚目';
     }
@@ -195,7 +213,17 @@ if (typeof document !== 'undefined') {
     var passed = probe(selfTest) === true;
     row('JavaScript', '動いています', 'ok');
     row('計算の検算', passed ? '正しい' : 'まちがい', passed ? 'ok' : 'ng');
-    row('照合用の番号', probe(function () { return ticketCode(TEST_SECRET, 'child1', 30, '2027-01-01', 1); }));
+    row('照合用の番号', probe(function () { return ticketCode(secret, 'child1', 30, '2027-01-01', 1); }));
+    row('URLの合い言葉', fromUrl ? '受け取りました（' + fingerprint(fromUrl) + '）' : 'なし', fromUrl ? 'ok' : '');
+    row('保存されていた合い言葉', storeError ? 'エラー: ' + storeError
+      : fromStore ? 'あり（' + fingerprint(fromStore) + '）' : 'なし', fromStore ? 'ok' : '');
+    row('使っている合い言葉', secretSource + '（' + fingerprint(secret) + '）',
+      secret === TEST_SECRET ? 'ng' : 'ok');
+    row('ホーム画面から起動', probe(function () {
+      var standalone = navigator.standalone === true
+        || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+      return standalone ? 'はい（アプリとして表示）' : 'いいえ（ブラウザで表示）';
+    }));
     row('保存（localStorage）', probe(function () {
       localStorage.setItem('jb-test', '1');
       var ok = localStorage.getItem('jb-test') === '1';
