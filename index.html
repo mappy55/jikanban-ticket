@@ -3,71 +3,86 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>じかんばん チケット発行（試験用）</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="じかんばん">
+<meta name="theme-color" content="#14213d">
+<title>じかんばん チケット</title>
 <style>
-  body { font-family: -apple-system, "Hiragino Sans", "Yu Gothic UI", sans-serif; margin: 0; padding: 16px;
+  body { font-family: -apple-system, "Hiragino Sans", "Yu Gothic UI", sans-serif; margin: 0;
+         padding: 16px; padding-top: max(16px, env(safe-area-inset-top));
          background: #14213d; color: #fff; font-size: 17px; line-height: 1.6; }
-  h1 { font-size: 20px; margin: 0 0 4px; }
-  .note { color: #b0b8c8; font-size: 14px; margin: 0 0 16px; }
+  h1 { font-size: 20px; margin: 0 0 12px; }
   .card { background: #1f2f52; border-radius: 12px; padding: 14px; margin-bottom: 14px; }
-  label { display: block; font-size: 14px; color: #b0b8c8; margin-top: 8px; }
-  select, input { width: 100%; box-sizing: border-box; font-size: 18px; padding: 10px; border-radius: 8px;
-                  border: 1px solid #44557a; background: #fff; color: #111; }
-  #code { font-size: 44px; font-weight: bold; letter-spacing: 4px; text-align: center; color: #fca311;
-          margin: 8px 0 0; font-variant-numeric: tabular-nums; }
-  #detail { text-align: center; color: #b0b8c8; font-size: 14px; }
-  table { width: 100%; border-collapse: collapse; font-size: 14px; }
-  td { padding: 4px 0; border-bottom: 1px solid #33456e; vertical-align: top; word-break: break-all; }
-  td:first-child { color: #b0b8c8; width: 46%; padding-right: 8px; }
-  .ok { color: #7ee787; font-weight: bold; }
-  .ng { color: #ff7b72; font-weight: bold; }
-  #nojs { background: #7a1f1f; border-radius: 12px; padding: 14px; margin-bottom: 14px; }
+  .warn { background: #7a1f1f; }
+  .muted { color: #b0b8c8; font-size: 14px; }
+  label { display: block; font-size: 14px; color: #b0b8c8; margin-top: 10px; }
+  label:first-child { margin-top: 0; }
+  select { width: 100%; box-sizing: border-box; font-size: 18px; padding: 10px; border-radius: 8px;
+           border: 1px solid #44557a; background: #fff; color: #111; }
+  #code { font-size: 46px; font-weight: bold; letter-spacing: 3px; text-align: center; color: #fca311;
+          margin: 6px 0; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  #detail, #valid { text-align: center; }
+  ol { margin: 6px 0 0; padding-left: 22px; }
 </style>
 </head>
 <body>
-<h1>じかんばん チケット発行（試験用）</h1>
-<p class="note">iPhone でこのファイルの計算が動くかを確かめるためのページです。通信はしません。合い言葉は試験用の固定値で、ここで出る番号は実際には使えません。</p>
+<h1>じかんばん 延長チケット</h1>
 
-<div id="nojs">
-  <strong>計算が動いていません。</strong><br>
-  この表示が出たままなら、この開き方では JavaScript が動いていません。この画面のスクリーンショットを送ってください。
+<div id="nojs" class="card warn">
+  <strong>このページは動いていません。</strong><br>
+  Safari でこのページを開いてください（メールやファイルのプレビューでは動きません）。
+</div>
+
+<div id="setup" class="card warn" style="display:none">
+  <strong>まだ登録されていません。</strong>
+  <ol>
+    <li>パソコンの「じかんばん」の保護者メニューを開く</li>
+    <li>「スマホでチケットを発行できるようにする」を押す</li>
+    <li>表示されたQRコードを、このスマホのカメラで読み取る</li>
+    <li>開いたページを「ホーム画面に追加」する</li>
+  </ol>
+</div>
+
+<div id="broken" class="card warn" style="display:none">
+  <strong>このスマホでは正しく計算できません。</strong><br>
+  表示される番号は使えません。保護者メニューの「今すぐ追加」を使ってください。
 </div>
 
 <div id="app" style="display:none">
   <div class="card">
     <label for="child">だれの分</label>
-    <select id="child">
-      <option value="child1">子供1</option>
-      <option value="child2">子供2</option>
-    </select>
+    <select id="child"></select>
     <label for="minutes">延長する時間</label>
     <select id="minutes">
       <option value="15">15分</option>
       <option value="30" selected>30分</option>
       <option value="60">60分</option>
     </select>
-    <label for="serial">今日の何枚目（同じ日に同じ内容を複数出すとき）</label>
+    <label for="serial">今日の何枚目</label>
     <select id="serial">
       <option value="1">1枚目</option>
       <option value="2">2枚目</option>
       <option value="3">3枚目</option>
     </select>
+    <div class="muted" style="margin-top:8px">同じ子に同じ時間をもう一度あげるときは、「2枚目」「3枚目」にしてください。同じ番号は1回しか使えません。</div>
   </div>
 
   <div class="card">
-    <div id="detail"></div>
-    <div id="code">--------</div>
+    <div id="detail" class="muted"></div>
+    <div id="code">---- ----</div>
+    <div id="valid" class="muted"></div>
   </div>
 
-  <div class="card">
-    <strong>動作確認の結果</strong>
-    <table id="checks"></table>
-    <p class="note" style="margin:10px 0 0">この画面のスクリーンショットを送ってもらえれば、動いたかどうか判断できます。</p>
+  <div class="card muted">
+    パソコンの「延長チケットを使う」にこの番号を入れると、選んだ子の今日の時間が増えます。
+    番号は今日だけ有効です。このページの登録（ホーム画面のアイコン）は子供に見せないでください。
+    <div id="info" style="margin-top:6px"></div>
   </div>
 </div>
 
 <script>
+// The calculation must stay identical to JikanBan.Core/TicketCode.cs.
 // ---- SHA-256 / HMAC-SHA256 (browser crypto API is not used, so it works from a local file) ----
 var K256 = [
   0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
@@ -140,10 +155,7 @@ function hex(bytes) {
   for (var i = 0; i < bytes.length; i++) s += (bytes[i] < 16 ? '0' : '') + bytes[i].toString(16);
   return s;
 }
-
 // ---- Ticket code: 8 digits from HMAC(secret, "child|minutes|date|serial") ----
-var TEST_SECRET = 'jikanban-test-secret-not-for-real-use';
-
 function ticketCode(secret, childId, minutes, dateKey, serial) {
   var mac = hmacSha256(utf8(secret), utf8(childId + '|' + minutes + '|' + dateKey + '|' + serial));
   var o = mac[31] & 15;
@@ -158,88 +170,85 @@ function todayKey(d) {
   return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
 }
 
-// RFC 4231 test case 2
+// Known answers: RFC 4231 test case 2, and a value also checked by the C# unit tests
 function selfTest() {
   return hex(hmacSha256(utf8('Jefe'), utf8('what do ya want for nothing?')))
-    === '5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843';
+      === '5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843'
+    && ticketCode('TESTKEY-ABCD-1234', 'child1', 30, '2027-01-01', 1) === '98532450';
+}
+
+// "#k=SECRET&n=child1:NAME,child2:NAME" -> { secret, children: [{ id, name }] }
+function parseLink(hash) {
+  var out = { secret: '', children: [] };
+  var parts = String(hash || '').replace(/^#/, '').split('&');
+  for (var i = 0; i < parts.length; i++) {
+    var eq = parts[i].indexOf('=');
+    if (eq < 0) continue;
+    var key = parts[i].slice(0, eq), value = parts[i].slice(eq + 1);
+    try {
+      if (key === 'k') out.secret = decodeURIComponent(value);
+      if (key === 'n') {
+        var items = value.split(',');
+        for (var j = 0; j < items.length; j++) {
+          var c = items[j].indexOf(':');
+          if (c <= 0) continue;
+          out.children.push({ id: decodeURIComponent(items[j].slice(0, c)), name: decodeURIComponent(items[j].slice(c + 1)) });
+        }
+      }
+    } catch (e) { /* ignore a broken part */ }
+  }
+  return out;
 }
 
 // ---- Page ----
 if (typeof document !== 'undefined') {
   (function () {
-    document.getElementById('nojs').style.display = 'none';
-    document.getElementById('app').style.display = 'block';
-
     function $(id) { return document.getElementById(id); }
+    function show(id, on) { $(id).style.display = on ? 'block' : 'none'; }
 
-    // The secret arrives once in the URL fragment (#k=...), which is never sent to the server.
-    // It is also kept in localStorage in case the fragment is lost when the page is added to the Home Screen.
-    var STORE_KEY = 'jikanban-secret';
-    var fromUrl = '', fromStore = '', storeError = '';
+    show('nojs', false);
+
+    // The link arrives in the URL fragment, which is never sent to the server. The Home Screen icon keeps
+    // the whole URL; localStorage is only a backup for when the page is opened without the fragment.
+    var STORE_KEY = 'jikanban-link';
+    var link = parseLink(location.hash);
     try {
-      var m = /[#&]k=([^&]+)/.exec(location.hash || '');
-      if (m) fromUrl = decodeURIComponent(m[1]);
-    } catch (e) { fromUrl = ''; }
-    try { fromStore = localStorage.getItem(STORE_KEY) || ''; } catch (e) { storeError = String(e); }
-    if (fromUrl) {
-      try { localStorage.setItem(STORE_KEY, fromUrl); } catch (e) { storeError = String(e); }
-    }
-    var secret = fromUrl || fromStore || TEST_SECRET;
-    var secretSource = fromUrl ? 'URL' : fromStore ? '保存' : '試験用の固定値';
+      if (link.secret) localStorage.setItem(STORE_KEY, location.hash);
+      else link = parseLink(localStorage.getItem(STORE_KEY));
+    } catch (e) { /* storage is optional */ }
 
-    // Shown instead of the secret itself, so a screenshot does not reveal it
-    function fingerprint(s) { return hex(sha256(utf8(s))).slice(0, 6); }
+    if (!link.secret) { show('setup', true); return; }
+    if (link.children.length === 0) link.children = [{ id: 'child1', name: '子供1' }, { id: 'child2', name: '子供2' }];
+
+    var ok = false;
+    try { ok = selfTest(); } catch (e) { ok = false; }
+    if (!ok) { show('broken', true); return; }
+
+    var child = $('child'), minutes = $('minutes'), serial = $('serial');
+    for (var i = 0; i < link.children.length; i++) {
+      var option = document.createElement('option');
+      option.value = link.children[i].id;
+      option.textContent = link.children[i].name;
+      child.appendChild(option);
+    }
 
     function update() {
-      var child = $('child'), minutes = $('minutes'), serial = $('serial');
       var date = todayKey(new Date());
-      $('code').textContent = ticketCode(secret, child.value, minutes.value, date, serial.value);
-      $('detail').textContent = child.options[child.selectedIndex].text + ' / ' + minutes.value + '分 / '
-        + date + ' / ' + serial.value + '枚目';
+      var code = ticketCode(link.secret, child.value, minutes.value, date, serial.value);
+      $('code').textContent = code.slice(0, 4) + ' ' + code.slice(4);
+      $('detail').textContent = child.options[child.selectedIndex].text + 'さん / ' + minutes.value + '分 / ' + serial.value + '枚目';
+      $('valid').textContent = date.replace(/-/g, '/') + ' だけ使えます';
     }
 
-    function row(name, value, cls) {
-      var tr = document.createElement('tr'), a = document.createElement('td'), b = document.createElement('td');
-      a.textContent = name;
-      b.textContent = value;
-      if (cls) b.className = cls;
-      tr.appendChild(a);
-      tr.appendChild(b);
-      $('checks').appendChild(tr);
-    }
+    child.onchange = update;
+    minutes.onchange = update;
+    serial.onchange = update;
+    // The code changes at midnight, and the page may stay open in the background
+    setInterval(update, 30000);
+    document.addEventListener('visibilitychange', update);
 
-    function probe(fn) { try { return fn(); } catch (e) { return 'エラー: ' + e; } }
-
-    var passed = probe(selfTest) === true;
-    row('JavaScript', '動いています', 'ok');
-    row('計算の検算', passed ? '正しい' : 'まちがい', passed ? 'ok' : 'ng');
-    row('照合用の番号', probe(function () { return ticketCode(secret, 'child1', 30, '2027-01-01', 1); }));
-    row('URLの合い言葉', fromUrl ? '受け取りました（' + fingerprint(fromUrl) + '）' : 'なし', fromUrl ? 'ok' : '');
-    row('保存されていた合い言葉', storeError ? 'エラー: ' + storeError
-      : fromStore ? 'あり（' + fingerprint(fromStore) + '）' : 'なし', fromStore ? 'ok' : '');
-    row('使っている合い言葉', secretSource + '（' + fingerprint(secret) + '）',
-      secret === TEST_SECRET ? 'ng' : 'ok');
-    row('ホーム画面から起動', probe(function () {
-      var standalone = navigator.standalone === true
-        || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
-      return standalone ? 'はい（アプリとして表示）' : 'いいえ（ブラウザで表示）';
-    }));
-    row('保存（localStorage）', probe(function () {
-      localStorage.setItem('jb-test', '1');
-      var ok = localStorage.getItem('jb-test') === '1';
-      localStorage.removeItem('jb-test');
-      return ok ? '使えます' : '使えません';
-    }));
-    row('開き方', probe(function () { return location.protocol; }));
-    row('安全な接続の扱い', probe(function () { return String(window.isSecureContext); }));
-    row('ブラウザの暗号機能', probe(function () {
-      return (window.crypto && window.crypto.subtle) ? 'あり' : 'なし（このページでは不要）';
-    }));
-    row('ブラウザ', probe(function () { return navigator.userAgent; }));
-
-    $('child').onchange = update;
-    $('minutes').onchange = update;
-    $('serial').onchange = update;
+    $('info').textContent = '登録の目印: ' + hex(sha256(utf8(link.secret))).slice(0, 6);
+    show('app', true);
     update();
   })();
 }
